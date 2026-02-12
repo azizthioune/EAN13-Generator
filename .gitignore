@@ -1,0 +1,10 @@
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Fichiers de développement
+*.log
+*.tmp
+
+# Fichiers de test (si vous en créez d'autres)
+test.html

@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "EAN-13 Generator",
+  "version": "1.1",
+  "description": "Générateur de code-barres EAN-13 moderne et intuitif",
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "permissions": [],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

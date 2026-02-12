@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>EAN-13 Generator</h1>
+        <p class="subtitle">Générateur et validateur de code-barres EAN-13</p>
+      </div>
+
+      <div class="input-group">
+        <input type="text" id="input" placeholder="Entrez 12 ou 13 chiffres" maxlength="13" />
+        <button id="generate">
+          <span class="button-text">Générer</span>
+          <span class="button-icon">→</span>
+        </button>
+      </div>
+
+      <div id="error-message" class="error-message hidden"></div>
+      <div id="success-message" class="success-message hidden"></div>
+
+      <div class="barcode-container">
+        <svg id="barcode"></svg>
+      </div>
+
+      <div class="footer">
+        <a href="https://github.com/azizthioune" target="_blank" class="credit">
+          by Aziz Thioune
+        </a>
+      </div>
+    </div>
+
+    <script src="JsBarcode.all.min.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
