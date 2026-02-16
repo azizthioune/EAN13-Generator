@@ -7,7 +7,13 @@ const downloadSection = document.getElementById("download-section");
 const labelInput = document.getElementById("label-input");
 const downloadBtn = document.getElementById("download-btn");
 const versionElement = document.getElementById("version");
+const historyList = document.getElementById("history-list");
+const clearHistoryBtn = document.getElementById("clear-history-btn");
+const downloadHistoryPdfBtn = document.getElementById("download-history-pdf-btn");
 let currentEAN = null;
+
+const HISTORY_KEY = "ean13_history";
+const MAX_HISTORY_ITEMS = 10;
 
 if (versionElement && chrome.runtime && chrome.runtime.getManifest) {
   const manifest = chrome.runtime.getManifest();
@@ -15,6 +21,250 @@ if (versionElement && chrome.runtime && chrome.runtime.getManifest) {
     versionElement.textContent = `v${manifest.version}`;
   }
 }
+
+const getHistory = () => {
+  try {
+    const history = localStorage.getItem(HISTORY_KEY);
+    return history ? JSON.parse(history) : [];
+  } catch (error) {
+    return [];
+  }
+};
+
+const saveHistory = (history) => {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  } catch (error) {
+    console.error("Erreur lors de la sauvegarde de l'historique:", error);
+  }
+};
+
+const addToHistory = (ean) => {
+  const history = getHistory();
+  
+  const existingIndex = history.findIndex(item => item.code === ean);
+  if (existingIndex !== -1) {
+    history.splice(existingIndex, 1);
+  }
+  
+  history.unshift({
+    code: ean,
+    date: new Date().toISOString()
+  });
+  
+  if (history.length > MAX_HISTORY_ITEMS) {
+    history.pop();
+  }
+  
+  saveHistory(history);
+  renderHistory();
+};
+
+const renderHistory = () => {
+  const history = getHistory();
+  historyList.innerHTML = "";
+  
+  history.forEach((item) => {
+    const historyItem = document.createElement("div");
+    historyItem.className = "history-item";
+    
+    const date = new Date(item.date);
+    const formattedDate = date.toLocaleDateString("fr-FR", {
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+    
+    historyItem.innerHTML = `
+      <span class="history-item-code">${item.code}</span>
+      <span class="history-item-date">${formattedDate}</span>
+    `;
+    
+    historyItem.addEventListener("click", () => {
+      input.value = item.code;
+      button.click();
+    });
+    
+    historyList.appendChild(historyItem);
+  });
+};
+
+const clearHistory = () => {
+  if (confirm("Voulez-vous vraiment effacer tout l'historique ?")) {
+    localStorage.removeItem(HISTORY_KEY);
+    renderHistory();
+    showSuccess("Historique effacé");
+  }
+};
+
+const downloadHistoryAsPDF = async () => {
+  const history = getHistory();
+  
+  if (history.length === 0) {
+    showError("L'historique est vide");
+    return;
+  }
+
+  let jsPDFConstructor = null;
+  
+  if (typeof window.jspdf !== 'undefined' && window.jspdf.jsPDF) {
+    jsPDFConstructor = window.jspdf.jsPDF;
+  } else if (typeof window.jspdf !== 'undefined' && window.jspdf.default) {
+    jsPDFConstructor = window.jspdf.default;
+  } else if (typeof jspdf !== 'undefined' && jspdf.jsPDF) {
+    jsPDFConstructor = jspdf.jsPDF;
+  } else if (typeof jspdf !== 'undefined' && jspdf.default) {
+    jsPDFConstructor = jspdf.default;
+  }
+  
+  if (!jsPDFConstructor) {
+    showError("jsPDF n'est pas chargé. Veuillez recharger l'extension.");
+    return;
+  }
+
+  try {
+    showSuccess("Génération du PDF en cours...");
+    
+    const doc = new jsPDFConstructor({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4'
+    });
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 15;
+    const contentWidth = pageWidth - (margin * 2);
+    let yPosition = margin + 10;
+
+    doc.setFontSize(20);
+    doc.setTextColor(102, 126, 234);
+    doc.text('Historique des codes EAN-13', pageWidth / 2, yPosition, { align: 'center' });
+    yPosition += 10;
+
+    doc.setFontSize(10);
+    doc.setTextColor(100, 100, 100);
+    const dateStr = new Date().toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    doc.text(`Généré le ${dateStr}`, pageWidth / 2, yPosition, { align: 'center' });
+    yPosition += 15;
+
+    for (let i = 0; i < history.length; i++) {
+      const item = history[i];
+      
+      if (yPosition > pageHeight - 60) {
+        doc.addPage();
+        yPosition = margin;
+      }
+
+      const itemDate = new Date(item.date);
+      const formattedDate = itemDate.toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      doc.setFontSize(12);
+      doc.setTextColor(30, 30, 30);
+      doc.text(`Code EAN-13: ${item.code}`, margin, yPosition);
+      yPosition += 6;
+
+      doc.setFontSize(9);
+      doc.setTextColor(150, 150, 150);
+      doc.text(`Date: ${formattedDate}`, margin, yPosition);
+      yPosition += 8;
+
+      try {
+        const tempSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        tempSvg.setAttribute('width', '200');
+        tempSvg.setAttribute('height', '60');
+        tempSvg.style.display = 'none';
+        document.body.appendChild(tempSvg);
+
+        JsBarcode(tempSvg, item.code, {
+          format: "EAN13",
+          displayValue: true,
+          fontSize: 14,
+          margin: 5,
+          background: "white",
+          lineColor: "#000000",
+          width: 1.5,
+          height: 40
+        });
+
+        const svgData = new XMLSerializer().serializeToString(tempSvg);
+        const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+        const svgUrl = URL.createObjectURL(svgBlob);
+
+        const img = new Image();
+        
+        await new Promise((resolve, reject) => {
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0);
+
+            const imgData = canvas.toDataURL('image/png');
+            const imgWidth = 80;
+            const imgHeight = (img.height / img.width) * imgWidth;
+            
+            doc.addImage(imgData, 'PNG', margin, yPosition, imgWidth, imgHeight);
+            
+            document.body.removeChild(tempSvg);
+            URL.revokeObjectURL(svgUrl);
+            yPosition += imgHeight + 10;
+            resolve();
+          };
+          
+          img.onerror = () => {
+            document.body.removeChild(tempSvg);
+            URL.revokeObjectURL(svgUrl);
+            reject(new Error('Erreur lors du chargement de l\'image'));
+          };
+          
+          img.src = svgUrl;
+        });
+      } catch (error) {
+        console.error('Erreur lors de la génération du code-barres:', error);
+        doc.setFontSize(10);
+        doc.setTextColor(200, 0, 0);
+        doc.text('Erreur lors de la génération du code-barres', margin, yPosition);
+        yPosition += 10;
+      }
+
+      if (i < history.length - 1) {
+        doc.setDrawColor(230, 230, 230);
+        doc.line(margin, yPosition, pageWidth - margin, yPosition);
+        yPosition += 5;
+      }
+    }
+
+    const fileName = `historique_ean13_${new Date().toISOString().split('T')[0]}.pdf`;
+    doc.save(fileName);
+    
+    showSuccess("PDF téléchargé avec succès");
+  } catch (error) {
+    console.error('Erreur lors de la génération du PDF:', error);
+    showError("Erreur lors de la génération du PDF");
+  }
+};
+
+clearHistoryBtn.addEventListener("click", clearHistory);
+downloadHistoryPdfBtn.addEventListener("click", downloadHistoryAsPDF);
+
+renderHistory();
 
 const showError = (message) => {
   errorMessage.textContent = message;
@@ -156,6 +406,8 @@ button.addEventListener("click", () => {
     
     currentEAN = ean;
     downloadSection.classList.remove("hidden");
+    
+    addToHistory(ean);
     
     if (isValidation) {
       showSuccess(`Code EAN-13 valide : ${ean}`);
