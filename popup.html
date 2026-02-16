@@ -36,17 +36,29 @@
         </button>
       </div>
 
+      <div id="history-section" class="history-section">
+        <div class="history-header">
+          <h3>Historique</h3>
+          <div class="history-actions">
+            <button id="download-history-pdf-btn" class="download-pdf-btn" title="Télécharger l'historique en PDF">📄 PDF</button>
+            <button id="clear-history-btn" class="clear-history-btn" title="Effacer l'historique">🗑️</button>
+          </div>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+
       <div class="footer">
         <div class="footer-content">
           <a href="https://github.com/azizthioune" target="_blank" class="credit">
             by Aziz Thioune
           </a>
-          <span class="version" id="version">v1.2</span>
+          <span class="version" id="version">v1.3.0</span>
         </div>
       </div>
     </div>
 
     <script src="JsBarcode.all.min.js"></script>
+    <script src="jspdf.min.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>
