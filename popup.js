@@ -10,6 +10,7 @@ const versionElement = document.getElementById("version");
 const historyList = document.getElementById("history-list");
 const clearHistoryBtn = document.getElementById("clear-history-btn");
 const downloadHistoryPdfBtn = document.getElementById("download-history-pdf-btn");
+const mascot = document.getElementById("mascot");
 let currentEAN = null;
 
 const HISTORY_KEY = "ean13_history";
@@ -91,11 +92,9 @@ const renderHistory = () => {
 };
 
 const clearHistory = () => {
-  if (confirm("Voulez-vous vraiment effacer tout l'historique ?")) {
-    localStorage.removeItem(HISTORY_KEY);
-    renderHistory();
-    showSuccess("Historique effacé");
-  }
+  localStorage.removeItem(HISTORY_KEY);
+  renderHistory();
+  showSuccess("Historique effacé");
 };
 
 const downloadHistoryAsPDF = async () => {
@@ -265,6 +264,7 @@ clearHistoryBtn.addEventListener("click", clearHistory);
 downloadHistoryPdfBtn.addEventListener("click", downloadHistoryAsPDF);
 
 renderHistory();
+updateMascotVisibility();
 
 const showError = (message) => {
   errorMessage.textContent = message;
@@ -287,6 +287,18 @@ const showSuccess = (message) => {
 const hideMessages = () => {
   errorMessage.classList.add("hidden");
   successMessage.classList.add("hidden");
+};
+
+const updateMascotVisibility = () => {
+  if (mascot) {
+    const svgContent = barcode.innerHTML.trim();
+    const hasBarcode = svgContent.length > 0 && (barcode.querySelector('rect, line, path') || svgContent.includes('<rect') || svgContent.includes('<line'));
+    if (hasBarcode) {
+      mascot.classList.add("hidden");
+    } else {
+      mascot.classList.remove("hidden");
+    }
+  }
 };
 
 const generateEAN13 = (base12Digits) => {
@@ -406,6 +418,7 @@ button.addEventListener("click", () => {
     
     currentEAN = ean;
     downloadSection.classList.remove("hidden");
+    updateMascotVisibility();
     
     addToHistory(ean);
     
@@ -419,6 +432,7 @@ button.addEventListener("click", () => {
     barcode.innerHTML = "";
     downloadSection.classList.add("hidden");
     currentEAN = null;
+    updateMascotVisibility();
   }
 });
 
@@ -551,6 +565,7 @@ input.addEventListener("input", (e) => {
     barcode.innerHTML = "";
     downloadSection.classList.add("hidden");
     currentEAN = null;
+    updateMascotVisibility();
     return;
   }
   
