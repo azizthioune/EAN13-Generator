@@ -382,6 +382,15 @@ h1 {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  margin-bottom: 12px;
+}
+
+.footer-support {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid #f3f4f6;
 }
 
 .credit {
@@ -418,6 +427,49 @@ h1 {
   background: #f3f4f6;
   border-radius: 6px;
   white-space: nowrap;
+}
+
+.buy-me-coffee-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #FFDD00 0%, #FF6B35 100%);
+  color: #1a1a1a;
+  text-decoration: none;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+}
+
+.buy-me-coffee-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.4);
+  color: #1a1a1a;
+}
+
+.buy-me-coffee-btn:active {
+  transform: translateY(0);
+}
+
+.coffee-icon {
+  font-size: 16px;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.coffee-text {
+  font-weight: 600;
 }
 
 @keyframes slideDown {
