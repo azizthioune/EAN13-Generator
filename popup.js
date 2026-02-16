@@ -260,12 +260,6 @@ const downloadHistoryAsPDF = async () => {
   }
 };
 
-clearHistoryBtn.addEventListener("click", clearHistory);
-downloadHistoryPdfBtn.addEventListener("click", downloadHistoryAsPDF);
-
-renderHistory();
-updateMascotVisibility();
-
 const showError = (message) => {
   errorMessage.textContent = message;
   errorMessage.classList.remove("hidden");
@@ -300,6 +294,12 @@ const updateMascotVisibility = () => {
     }
   }
 };
+
+clearHistoryBtn.addEventListener("click", clearHistory);
+downloadHistoryPdfBtn.addEventListener("click", downloadHistoryAsPDF);
+
+renderHistory();
+updateMascotVisibility();
 
 const generateEAN13 = (base12Digits) => {
   if (!/^\d{12}$/.test(base12Digits)) {
@@ -348,6 +348,10 @@ const validateEAN13 = (ean13Code) => {
 
   return providedCheckDigit === expectedCheckDigit;
 };
+
+if (!button) {
+  console.error("Le bouton 'generate' n'a pas été trouvé");
+}
 
 button.addEventListener("click", () => {
   const inputValue = input.value.trim();
