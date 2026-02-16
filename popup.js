@@ -3,6 +3,18 @@ const button = document.getElementById("generate");
 const barcode = document.getElementById("barcode");
 const errorMessage = document.getElementById("error-message");
 const successMessage = document.getElementById("success-message");
+const downloadSection = document.getElementById("download-section");
+const labelInput = document.getElementById("label-input");
+const downloadBtn = document.getElementById("download-btn");
+const versionElement = document.getElementById("version");
+let currentEAN = null;
+
+if (versionElement && chrome.runtime && chrome.runtime.getManifest) {
+  const manifest = chrome.runtime.getManifest();
+  if (manifest && manifest.version) {
+    versionElement.textContent = `v${manifest.version}`;
+  }
+}
 
 const showError = (message) => {
   errorMessage.textContent = message;
@@ -142,6 +154,9 @@ button.addEventListener("click", () => {
       height: 80
     });
     
+    currentEAN = ean;
+    downloadSection.classList.remove("hidden");
+    
     if (isValidation) {
       showSuccess(`Code EAN-13 valide : ${ean}`);
     } else {
@@ -150,6 +165,123 @@ button.addEventListener("click", () => {
   } catch (error) {
     showError("Erreur lors de la génération du code-barres");
     barcode.innerHTML = "";
+    downloadSection.classList.add("hidden");
+    currentEAN = null;
+  }
+});
+
+const downloadBarcode = async () => {
+  if (!currentEAN) {
+    showError("Aucun code-barres à télécharger");
+    return;
+  }
+
+  let svgElement = null;
+  
+  if (barcode.tagName === 'SVG' || barcode.tagName === 'svg') {
+    svgElement = barcode;
+  } else {
+    svgElement = barcode.querySelector('svg');
+  }
+  
+  if (!svgElement) {
+    showError("Aucun code-barres à télécharger. Veuillez générer un code-barres d'abord.");
+    return;
+  }
+
+  const svgContent = svgElement.innerHTML || svgElement.textContent || '';
+  const hasContent = svgElement.children.length > 0 || svgContent.trim().length > 0;
+  
+  if (!hasContent) {
+    showError("Le code-barres est vide. Veuillez générer un nouveau code-barres.");
+    return;
+  }
+
+  try {
+    const label = labelInput.value.trim();
+    
+    const svgRect = svgElement.getBoundingClientRect();
+    const svgWidth = svgElement.getAttribute('width') || svgRect.width || 300;
+    const svgHeight = svgElement.getAttribute('height') || svgRect.height || 100;
+    
+    if (!svgElement.getAttribute('width')) {
+      svgElement.setAttribute('width', svgWidth);
+    }
+    if (!svgElement.getAttribute('height')) {
+      svgElement.setAttribute('height', svgHeight);
+    }
+    
+    const svgData = new XMLSerializer().serializeToString(svgElement);
+    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    const svgUrl = URL.createObjectURL(svgBlob);
+    
+    const img = new Image();
+    
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      
+      const padding = 20;
+      const labelHeight = label ? 40 : 0;
+      const labelPadding = label ? 10 : 0;
+      
+      canvas.width = img.width || svgWidth;
+      canvas.height = img.height || svgHeight;
+      
+      if (canvas.width === 0 || canvas.height === 0) {
+        canvas.width = svgWidth;
+        canvas.height = svgHeight;
+      }
+      
+      canvas.width = canvas.width + (padding * 2);
+      canvas.height = canvas.height + (padding * 2) + labelHeight + labelPadding;
+      
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      ctx.drawImage(img, padding, padding);
+      
+      if (label) {
+        ctx.fillStyle = '#1f2937';
+        ctx.font = 'bold 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(label, canvas.width / 2, padding + img.height + labelPadding);
+      }
+      
+      canvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ean13_${currentEAN}${label ? '_' + label.replace(/[^a-z0-9]/gi, '_') : ''}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        URL.revokeObjectURL(svgUrl);
+        
+        showSuccess("Code-barres téléchargé avec succès");
+      }, 'image/png');
+    };
+    
+    img.onerror = (e) => {
+      showError("Erreur lors du chargement de l'image. Veuillez réessayer.");
+      URL.revokeObjectURL(svgUrl);
+      console.error("Erreur de chargement de l'image:", e);
+    };
+    
+    img.src = svgUrl;
+  } catch (error) {
+    showError("Erreur lors du téléchargement : " + error.message);
+    console.error("Erreur de téléchargement:", error);
+  }
+};
+
+downloadBtn.addEventListener("click", downloadBarcode);
+
+labelInput.addEventListener("keypress", (e) => {
+  if (e.key === "Enter") {
+    downloadBtn.click();
   }
 });
 
@@ -165,6 +297,8 @@ input.addEventListener("input", (e) => {
   if (value.length === 0) {
     hideMessages();
     barcode.innerHTML = "";
+    downloadSection.classList.add("hidden");
+    currentEAN = null;
     return;
   }
   

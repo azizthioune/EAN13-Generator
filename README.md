@@ -135,5 +135,5 @@ Pour toute question ou problème, veuillez ouvrir une issue sur GitHub.
 
 ---
 
-**Version :** 1.1  
-**Dernière mise à jour :** 2024
+**Version :** 1.2  
+**Dernière mise à jour :** Février 2026

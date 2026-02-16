@@ -169,6 +169,71 @@ h1 {
   border: 2px dashed #e5e7eb;
 }
 
+.download-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.label-input-group {
+  margin-bottom: 12px;
+}
+
+#label-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  background: #f9fafb;
+  font-weight: 400;
+}
+
+#label-input:focus {
+  outline: none;
+  border-color: #667eea;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+#label-input::placeholder {
+  color: #9ca3af;
+}
+
+.download-btn {
+  width: 100%;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.download-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+}
+
+.download-btn:active {
+  transform: translateY(0);
+}
+
+.download-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
 #barcode {
   max-width: 100%;
   height: auto;
@@ -177,8 +242,14 @@ h1 {
 .footer {
   margin-top: auto;
   padding-top: 20px;
-  text-align: center;
   border-top: 1px solid #e5e7eb;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 
 .credit {
@@ -205,6 +276,16 @@ h1 {
 
 .credit:hover::after {
   opacity: 1;
+}
+
+.version {
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 8px;
+  background: #f3f4f6;
+  border-radius: 6px;
+  white-space: nowrap;
 }
 
 @keyframes slideDown {
